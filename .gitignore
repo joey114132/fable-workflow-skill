@@ -38,3 +38,6 @@ secrets.*
 # shell history and local databases
 .*_history
 *.sqlite3
+evals/results/
+__pycache__/
+.fable/

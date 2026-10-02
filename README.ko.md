@@ -140,6 +140,8 @@ claude plugin eval . --no-publish --allow-tools WebSearch WebFetch   # evidence 
 
 결과는 `evals/results/`에 쌓입니다(gitignore). Bash는 `socat` 없이는 허용할 수 없어서 "돌려서 검증하기" 행동은 이 스위트가 다루지 못합니다. 통과시키려고 케이스를 고치지 마세요.
 
+첫 실행(2026-10-02, 케이스와 arm마다 한 번)에서는 플러그인을 켠 상태로 7개 중 4개가 통과했습니다. 첫 데이터일 뿐이며 [benchmark/RESULTS.md](benchmark/RESULTS.md#first-claude-plugin-eval-run-2026-10-02-plugin-110)에 정리했습니다.
+
 ## 벤치마크
 
 이 스킬이 실제로 모델의 행동을 바꿀까요?
