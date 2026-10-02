@@ -130,6 +130,8 @@ Each case runs with and without the plugin (a baseline arm), and the harness doe
 
 Bash cannot be granted without `socat`, so the suite does not cover the "run it to verify" behavior. Don't edit a case to make it pass.
 
+The first run (2026-10-02, one run per case and arm) passed 4 of 7 cases with the plugin. It is a first data point, described in [benchmark/RESULTS.md](benchmark/RESULTS.md#first-claude-plugin-eval-run-2026-10-02-plugin-110).
+
 ## Benchmark
 
 Does the skill actually change model behavior? A small A/B on a deliberately under-specified spec (*"Users shouldn't be able to spam our API. Limit it to 100 requests per minute."*, which hides about 8 architecture-changing unknowns), run across eight models (cloud and local) with and without a short one-shot prompt that states the skill's core move: list the unknowns with defaults, then implement (see "Reproduce" in [`benchmark/RESULTS.md`](benchmark/RESULTS.md)). The prompt is not the full `SKILL.md` and the hooks were not active.
