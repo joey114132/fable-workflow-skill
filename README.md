@@ -1,12 +1,8 @@
-<p align="center">
-  <img src="assets/banner.png" alt="Fable Workflow" width="100%">
-</p>
-
 <h1 align="center">Fable Workflow</h1>
 
 <p align="center">
-  A portable agent skill that teaches <b>any</b> model (Opus, Sonnet, Haiku, Fable)
-  to work like Anthropic's Fable: <b>find the unknowns before building, then verify the result.</b>
+  An unofficial agent skill for Claude Code and Cursor that makes the model <b>find the unknowns before building, then verify the result before it says "done".</b><br>
+  Not made by or affiliated with Anthropic.
 </p>
 
 <p align="center">
@@ -16,14 +12,22 @@
 <p align="center">
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT">
   <img src="https://img.shields.io/badge/format-SKILL.md-purple" alt="SKILL.md">
-  <img src="https://img.shields.io/badge/models-Opus%20%C2%B7%20Sonnet%20%C2%B7%20Haiku%20%C2%B7%20Fable-orange" alt="models">
+  <img src="https://img.shields.io/badge/Claude%20Code-plugin-D97757" alt="Claude Code plugin">
+  <img src="https://img.shields.io/badge/Cursor-rule-black" alt="Cursor rule">
+  <a href="https://github.com/joey114132/fable-workflow-skill/stargazers"><img src="https://img.shields.io/github/stars/joey114132/fable-workflow-skill?style=flat" alt="GitHub stars"></a>
+</p>
+
+Give it a vague spec such as "Users shouldn't be able to spam our API. Limit it to 100 requests per minute." and it lists what the spec leaves open (per IP or per key, which window algorithm, where the counters live, what an over-limit client sees) before any code is written, then runs what it built. Set it up in Claude Code or Cursor with the steps in [Install](#install), or try the prompts in [`prompts.md`](prompts.md). Star this repo if you found it useful.
+
+<p align="center">
+  <img src="assets/banner.png" alt="Fable Workflow" width="100%">
 </p>
 
 ---
 
 ## What this is
 
-`fable-workflow` packages a working method for Anthropic's Fable-class models into a reusable [`SKILL.md`](SKILL.md) you can drop into Claude Code, Cursor, or any agent framework.
+`fable-workflow` packages a working method, modelled on how Fable-class models approach a task, into a reusable [`SKILL.md`](SKILL.md). It is built for Claude Code (where two optional hooks add a reminder to every prompt and a completion check) and Cursor. Condensed adapters exist for other agents that read `AGENTS.md`, but the benchmark below did not test them.
 
 Capable models are powerful enough to explore a huge solution space on their own. The bottleneck is whether **your mental map matches the territory** before the model starts moving. Every place your spec is silent is an **unknown**: an unspecified decision the model will otherwise guess at silently. This skill makes the model **surface those unknowns first**, then build, then run what it built before it says "done".
 
@@ -52,7 +56,7 @@ See [`SKILL.md`](SKILL.md) for the full method and [`prompts.md`](prompts.md) fo
 ### Claude Code: plugin (recommended)
 ```shell
 /plugin marketplace add joey114132/fable-workflow-skill
-/plugin install fable-workflow
+/plugin install fable-workflow@fable-workflow
 ```
 
 ### Claude Code: manual copy
@@ -81,9 +85,9 @@ Antigravity also accepts it in `.agents/rules/`, or `~/.gemini/GEMINI.md` for gl
 
 All adapters and per-tool details: [`integrations/`](integrations/).
 
-## Enforcement (Claude Code plugin)
+## Hooks (Claude Code plugin)
 
-Installed as a plugin, `fable-workflow` also enforces the method with two hooks (`hooks/`, stdlib-only Python):
+Installed as a plugin, `fable-workflow` also adds two hooks (`hooks/`, stdlib-only Python). The prompt hook nudges and the stop check is advisory unless `FABLE_STRICT=1` is set, so neither one guarantees the method is followed:
 
 - `UserPromptSubmit` runs `inject_method.py` on **every** prompt and injects exactly one short line (about 25 to 45 tokens, estimated from about 100 to 165 characters). The first rule that matches the prompt picks the line.
   - A bug, crash, or failing test gets "investigate" (reproduce, compete 3+ hypotheses, verify before and after).
@@ -145,7 +149,9 @@ Does the skill actually change model behavior? A small A/B on a deliberately und
 | **Sonnet 5.5** (2026-10-02) | cloud | 90 | 91 | +1 |
 | **Opus 5.5** (2026-10-02) | cloud | 93 | 95 | +2 |
 
-Scored on **answer + thinking quality** out of 100, split Thinking /50 + Answer /50 ([detailed rubric and sub-scores](benchmark/RESULTS.md)). In the headline run the skill improved the models' reasoning more than their code. *Thinking* quality rose for every model (+2 to +18), but *answer* quality only improves when the model can already code the plan, and it was flat or negative for weak locals.
+The first eight rows are the original July run. The last two rows are a follow-up on 2026-10-02.
+
+Scored on **answer + thinking quality** out of 100, split Thinking /50 + Answer /50 ([detailed rubric and sub-scores](benchmark/RESULTS.md)). In the headline run the skill improved the models' reasoning more than their code. *Thinking* quality rose for every model (+2 to +18), but *answer* quality only improves when the model can already code the plan, and it fell for two of the three weak local models.
 
 The local re-runs show how noisy single draws are. gemma3 swung from −12 to +42 between identical runs, and the strongest local model (qwen3.6) fell in a later reproduction (Thinking 40 → 32, total 90 → 75).
 
@@ -169,7 +175,7 @@ fable-workflow-skill/
 ├── loop-engineering.md # act → verify → correct → repeat (correction loop)
 ├── completion-gate.md  # multi-story completion gate (usage)
 ├── .claude-plugin/     # plugin.json + marketplace.json
-├── hooks/              # plugin enforcement: inject + verify gate (+ tests)
+├── hooks/              # plugin hooks: inject + verify gate (+ tests)
 ├── scripts/            # goals.py completion-gate ledger + test_goals.py
 ├── evals/              # claude plugin eval cases (behavior checks)
 ├── integrations/       # adapters for other tools

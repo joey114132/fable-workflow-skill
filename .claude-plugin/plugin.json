@@ -1,7 +1,7 @@
 {
   "name": "fable-workflow",
-  "description": "Fable-style agentic working method for any model — surface the unknowns before building on vague specs or unfamiliar code (blind-spot pass, interview, variants, log assumptions, stay in the loop).",
-  "version": "1.0.0",
+  "description": "Unofficial workflow skill for Claude Code and Cursor. Clarify requirements before coding and verify the result before calling it done.",
+  "version": "1.0.1",
   "author": {
     "name": "Jeongwoo (Joey Lee)"
   },
