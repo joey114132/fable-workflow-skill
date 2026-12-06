@@ -1,12 +1,8 @@
-<p align="center">
-  <img src="assets/banner.png" alt="Fable Workflow" width="100%">
-</p>
-
 <h1 align="center">Fable Workflow</h1>
 
 <p align="center">
-  어떤 모델(Opus, Sonnet, Haiku, Fable)에게도 Anthropic의 Fable처럼 일하게 만드는
-  이식 가능한 에이전트 스킬입니다. 핵심은 <b>"만들기 전에 모르는 것(unknown)을 먼저 드러내고 만든 뒤에 검증한다"</b>입니다.
+  Claude Code와 Cursor용 비공식 에이전트 스킬입니다. 모델이 <b>만들기 전에 모르는 것(unknown)을 먼저 드러내고, 끝났다고 말하기 전에 결과를 검증</b>하게 합니다.<br>
+  Anthropic이 만들었거나 Anthropic과 관련된 프로젝트가 아닙니다.
 </p>
 
 <p align="center">
@@ -16,14 +12,22 @@
 <p align="center">
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT">
   <img src="https://img.shields.io/badge/format-SKILL.md-purple" alt="SKILL.md">
-  <img src="https://img.shields.io/badge/models-Opus%20%C2%B7%20Sonnet%20%C2%B7%20Haiku%20%C2%B7%20Fable-orange" alt="models">
+  <img src="https://img.shields.io/badge/Claude%20Code-plugin-D97757" alt="Claude Code plugin">
+  <img src="https://img.shields.io/badge/Cursor-rule-black" alt="Cursor rule">
+  <a href="https://github.com/joey114132/fable-workflow-skill/stargazers"><img src="https://img.shields.io/github/stars/joey114132/fable-workflow-skill?style=flat" alt="GitHub stars"></a>
+</p>
+
+"사용자가 API를 남용하지 못하게 하고, 분당 100건으로 제한해 줘" 같은 모호한 스펙을 주면 코드를 쓰기 전에 스펙이 비워 둔 것(IP별인지 키별인지, 어떤 윈도 알고리즘인지, 카운터를 어디에 두는지, 한도를 넘으면 클라이언트가 무엇을 보는지)을 목록으로 드러내고, 만든 뒤에는 실제로 실행해 봅니다. 아래 [설치](#설치)의 명령 두 줄이면 시작할 수 있고, [`prompts.md`](prompts.md)의 프롬프트로 바로 써 볼 수 있습니다. 도움이 되었다면 이 저장소에 스타를 눌러 주세요.
+
+<p align="center">
+  <img src="assets/banner.png" alt="Fable Workflow" width="100%">
 </p>
 
 ---
 
 ## 이게 뭔가요
 
-`fable-workflow`는 Anthropic의 Fable 계열 모델과 일하는 작업 방법을 재사용 가능한 [`SKILL.md`](SKILL.md) 하나로 정리한 것입니다. Claude Code, Cursor, 또는 어떤 에이전트 프레임워크에도 그대로 넣을 수 있습니다.
+`fable-workflow`는 Fable 계열 모델이 과제를 다루는 방식을 본떠 만든 작업 방법을 재사용 가능한 [`SKILL.md`](SKILL.md) 하나로 정리한 것입니다. Claude Code(선택 사항인 훅 두 개가 프롬프트마다 알림을 주고 완료 여부를 검사합니다)와 Cursor용으로 만들었습니다. `AGENTS.md`를 읽는 다른 에이전트용으로 줄여 쓴 어댑터도 있지만 아래 벤치마크는 그것을 시험하지 않았습니다.
 
 요즘 모델은 스스로 방대한 해답 공간을 탐색할 만큼 강력합니다. 병목은 모델이 움직이기 전에 **내 머릿속 지도가 실제 현실과 얼마나 맞는가**입니다.
 
@@ -58,7 +62,7 @@
 ### Claude Code: 플러그인 (권장)
 ```shell
 /plugin marketplace add joey114132/fable-workflow-skill
-/plugin install fable-workflow
+/plugin install fable-workflow@fable-workflow
 ```
 
 ### Claude Code: 수동 복사
@@ -89,9 +93,9 @@ Antigravity는 `.agents/rules/`에 두거나, 전역 규칙은 `~/.gemini/GEMINI
 
 모든 어댑터와 툴별 상세는 [`integrations/`](integrations/)를 보세요.
 
-## 강제 적용 (Claude Code 플러그인)
+## 훅 (Claude Code 플러그인)
 
-플러그인으로 설치하면 `fable-workflow`는 훅 두 개(`hooks/`, 표준 라이브러리만 쓰는 Python)로 방법을 **강제**합니다.
+플러그인으로 설치하면 `fable-workflow`는 훅 두 개(`hooks/`, 표준 라이브러리만 쓰는 Python)를 더합니다. 프롬프트 훅은 알려 주는 역할이고 종료 검사는 `FABLE_STRICT=1`을 켜지 않으면 권고일 뿐이라, 둘 다 방법이 지켜진다는 보장은 아닙니다.
 
 - `UserPromptSubmit`은 `inject_method.py`를 **모든** 프롬프트에서 실행하고 짧은 한 줄(약 100~165자로 어림해 약 25~45토큰)만 주입합니다. 프롬프트에 가장 먼저 맞는 규칙이 그 줄을 정합니다.
   - 버그, 크래시, 실패하는 테스트는 "investigate"입니다(재현하고 가설 3개 이상을 경쟁시킨 뒤 전후로 검증).
@@ -165,9 +169,11 @@ claude plugin eval . --no-publish --allow-tools WebSearch WebFetch   # evidence 
 | **Sonnet 5.5** (2026-10-02) | cloud | 90 | 91 | +1 |
 | **Opus 5.5** (2026-10-02) | cloud | 93 | 95 | +2 |
 
+처음 여덟 행은 7월의 원래 실행이고 마지막 두 행은 2026-10-02에 다시 돌린 결과입니다.
+
 **답변과 사고 품질**을 100점 만점으로, Thinking /50 + Answer /50로 나눠 채점했습니다([상세 기준과 세부 점수](benchmark/RESULTS.md)).
 
-대표 실행에서 이 스킬은 모델의 코드보다 추론을 더 좋아지게 했습니다. *사고* 품질은 모든 모델에서 올랐지만(+2~+18), *답변* 품질은 모델이 그 계획을 이미 구현할 수 있을 때만 올랐습니다. 약한 로컬 모델은 제자리이거나 떨어졌습니다.
+대표 실행에서 이 스킬은 모델의 코드보다 추론을 더 좋아지게 했습니다. *사고* 품질은 모든 모델에서 올랐지만(+2~+18), *답변* 품질은 모델이 그 계획을 이미 구현할 수 있을 때만 올랐습니다. 약한 로컬 모델 셋 중 둘은 답변 점수가 떨어졌습니다.
 
 로컬 재실행은 단일 시행이 얼마나 흔들리는지 보여 줍니다. gemma3는 같은 조건의 두 실행 사이에서 −12에서 +42로 움직였습니다. 가장 강한 로컬 모델인 qwen3.6은 이후 재현에서 떨어졌습니다(Thinking 40 → 32, 총점 90 → 75).
 
@@ -191,7 +197,7 @@ fable-workflow-skill/
 ├── loop-engineering.md # act → verify → correct → repeat (교정 루프)
 ├── completion-gate.md  # 멀티 스토리 완료 게이트 (사용법)
 ├── .claude-plugin/     # 플러그인 매니페스트 (plugin.json + marketplace.json)
-├── hooks/              # 플러그인 강제 적용: 주입 + 검증 게이트 (+ 테스트)
+├── hooks/              # 플러그인 훅: 주입 + 검증 게이트 (+ 테스트)
 ├── scripts/            # goals.py 완료 게이트 원장 + test_goals.py
 ├── evals/              # claude plugin eval 케이스 (행동 검사)
 ├── integrations/       # 다른 툴용 어댑터
